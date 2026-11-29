@@ -6,6 +6,7 @@
   var ALLOWED_MIME = [
     'image/png', 'image/jpeg', 'image/webp', 'video/mp4', 'video/quicktime'
   ];
+  var REQUIRE_EVIDENCE = true;
   var DESCRIPTION_MIN = 10;
   var DESCRIPTION_MAX = 1000;
 
@@ -94,7 +95,11 @@
 
   function validateFile() {
     var f = $('report-screenshot');
-    if (!f || !f.files || !f.files.length) return clearError(f);
+    if (!f) return true;
+    if (!f.files || !f.files.length) {
+      if (REQUIRE_EVIDENCE) return setError(f, 'Upload a photo or video of the flooding as evidence.');
+      return clearError(f);
+    }
     var file = f.files[0];
     var ext = file.name.split('.').pop().toLowerCase();
     var typeOk = ALLOWED_MIME.indexOf(file.type) !== -1 || ALLOWED_EXTENSIONS.indexOf(ext) !== -1;
@@ -340,9 +345,156 @@
     }, 0);
   });
 
+  var submittedReports = [];
+
+  function normalizeText(text) {
+    return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function locationKeys(data) {
+    var keys = [];
+    if (data.affectedRoad) keys.push('road:' + normalizeText(data.affectedRoad));
+    if (data.coordinates) {
+      keys.push('geo:' + data.coordinates.lat.toFixed(3) + ',' + data.coordinates.lng.toFixed(3));
+    } else if (data.location) {
+      keys.push('road:' + normalizeText(data.location));
+    }
+    return keys;
+  }
+
+  function findDuplicate(data) {
+    var keys = locationKeys(data);
+    for (var i = 0; i < submittedReports.length; i++) {
+      var existing = submittedReports[i];
+      for (var j = 0; j < keys.length; j++) {
+        if (existing.keys.indexOf(keys[j]) !== -1) return existing;
+      }
+    }
+    return null;
+  }
+
+  function generateReferenceNumber() {
+    var year = new Date().getFullYear();
+    var suffix = String(Date.now()).slice(-6);
+    return 'CR-' + year + '-' + suffix;
+  }
+
+  function verifyContactNumber(data) {
+    var field = $('contact-number');
+    if (!field) return true;
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    var answer = window.prompt(
+      'Demo SMS verification\n\nA 6-digit code was "sent" to ' + data.contactNumber +
+      '.\n(Demo code: ' + code + ')\n\nEnter the code to continue:'
+    );
+    if (answer === null || answer.trim() !== code) {
+      setError(field, 'The verification code did not match. Check the code and submit again.');
+      field.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  var confirmationEl = null;
+
+  function hideConfirmation() {
+    if (confirmationEl) confirmationEl.remove();
+    confirmationEl = null;
+    form.hidden = false;
+    var intro = document.querySelector('.report-form-intro');
+    if (intro) intro.hidden = false;
+  }
+
+  function showConfirmation(report) {
+    hideConfirmation();
+
+    var card = el('div', 'report-confirmation bg-white border rounded p-4');
+    card.setAttribute('role', 'status');
+    card.setAttribute('tabindex', '-1');
+
+    card.appendChild(el('h2', 'report-form-title mb-2', 'Report submitted'));
+    card.appendChild(el('p', 'text-secondary', 'Thank you. Your report was received and will be reviewed by an MMDA analyst.'));
+
+    var refBox = el('div', 'mb-3');
+    refBox.appendChild(el('div', 'small text-secondary', 'Reference number'));
+    refBox.appendChild(el('div', 'fs-3 fw-bold', report.referenceNumber));
+    card.appendChild(refBox);
+
+    var badgeRow = el('p', 'mb-3');
+    badgeRow.appendChild(el('span', 'small text-secondary me-2', 'Status'));
+    badgeRow.appendChild(el('span', 'badge ' + (report.status === 'Duplicate' ? 'text-bg-warning' : 'text-bg-primary'), report.status));
+    card.appendChild(badgeRow);
+
+    if (report.duplicateOf) {
+      var alertBox = el('div', 'alert alert-warning', '');
+      alertBox.setAttribute('role', 'alert');
+      alertBox.appendChild(el('strong', '', 'Possible duplicate. '));
+      alertBox.appendChild(document.createTextNode(
+        'A report for this location was already submitted (' + report.duplicateOf +
+        '). Yours will be bundled with it so the analyst reviews them together.'
+      ));
+      card.appendChild(alertBox);
+    }
+
+    var summary = el('dl', 'row mb-3');
+    [
+      ['Category', report.category],
+      ['Location', report.affectedRoad + (report.location ? ' (' + report.location + ')' : '')],
+      ['Date', report.dateReceived],
+      ['Email', report.email]
+    ].forEach(function (pair) {
+      summary.appendChild(el('dt', 'col-sm-3', pair[0]));
+      summary.appendChild(el('dd', 'col-sm-9', pair[1]));
+    });
+    card.appendChild(summary);
+
+    card.appendChild(el('p', 'small text-secondary',
+      'Next: an MMDA analyst reviews your report, plans a response, and updates the status. ' +
+      'Keep your reference number to track it.'));
+
+    var actions = el('div', 'd-flex flex-column flex-sm-row gap-2');
+    var track = el('a', 'btn btn-primary', 'Track this report');
+    track.href = 'track.html?ref=' + encodeURIComponent(report.referenceNumber);
+    var another = el('button', 'btn btn-outline-secondary', 'Submit another report');
+    another.type = 'button';
+    another.addEventListener('click', function () {
+      hideConfirmation();
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    actions.appendChild(track);
+    actions.appendChild(another);
+    card.appendChild(actions);
+
+    var intro = document.querySelector('.report-form-intro');
+    if (intro) intro.hidden = true;
+    form.hidden = true;
+    form.insertAdjacentElement('afterend', card);
+    confirmationEl = card;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.focus({ preventScroll: true });
+  }
+
   function handleValidReport(data) {
-    console.log('Report passed validation:', data);
-    showStatus('Report passed validation. Saving and reference numbers are coming next.', 'success');
+    if (!verifyContactNumber(data)) return;
+
+    var duplicate = findDuplicate(data);
+    var report = Object.assign({}, data, {
+      referenceNumber: generateReferenceNumber(),
+      status: duplicate ? 'Duplicate' : 'Submitted',
+      duplicateOf: duplicate ? duplicate.referenceNumber : null,
+      keys: locationKeys(data)
+    });
+
+    submittedReports.push(report);
+    form.reset();
+    showConfirmation(report);
   }
 
   applyLocationMode();
