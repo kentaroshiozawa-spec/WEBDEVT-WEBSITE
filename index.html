@@ -23,10 +23,9 @@
     <link rel="stylesheet" href="styles/volunteer.css">
     <link rel="stylesheet" href="styles/agencies.css">
     <link rel="stylesheet" href="styles/footer.css">
-    <script src="scripts/hero.js" defer></script>
-    <script src="scripts/menu.js" defer></script>
-    <script src="scripts/report-lookup.js" defer></script>
-    <script src="scripts/volunteer.js" defer></script>
+    <script src="js/hero.js" defer></script>
+    <script src="js/menu.js" defer></script>
+    <script src="js/report-lookup.js" defer></script>
   </head>
   <body>
     <!-- A sticky header keeps the main actions close while the page is in view. -->
@@ -61,7 +60,7 @@
             <div class="col-lg-7 hero-content">
               <p class="hero-eyebrow d-flex align-items-center gap-2 fw-bold mb-3"><span class="eyebrow-dot" aria-hidden="true"></span> Metro Manila Road Safety</p>
               <h1 class="hero-title fw-semibold mb-0 display-4" id="hero-title">Flooded Road Ahead?<br><span>Report & Track Flood Updates.</span></h1>
-              <p class="hero-description lead my-4">Flooding causes traffic delays and safety hazards. Help commuters stay safe by reporting flooded roads and checking real-time report status updates[cite: 37].</p>
+              <p class="hero-description lead my-4">Flooding causes traffic delays and safety hazards. Help commuters stay safe by reporting flooded roads and checking real-time report status updates.</p>
               
               <!-- Prominent CTA Buttons -->
               <div class="d-flex flex-column flex-sm-row gap-3">
@@ -77,7 +76,7 @@
               <div class="alert alert-warning d-flex align-items-center gap-3 mt-4 mb-0 p-3" role="alert">
                 <i class="bi bi-shield-exclamation fs-3 flex-shrink-0"></i>
                 <div class="small">
-                  <strong>Safety First:</strong> Please stop somewhere safe before submitting a report or taking photo/video evidence. Never put yourself in danger to collect evidence[cite: 37].
+                  <strong>Safety First:</strong> Please stop somewhere safe before submitting a report or taking photo/video evidence. Never put yourself in danger to collect evidence.
                 </div>
               </div>
             </div>
@@ -86,15 +85,11 @@
             <div class="col-lg-5">
               <aside class="report-lookup p-4 p-lg-5 rounded-3 border bg-white shadow-sm" id="report" aria-labelledby="report-lookup-title">
                 <h2 class="report-lookup-title fs-3 fw-bold mb-2" id="report-lookup-title">Track Your Report</h2>
-                <p class="report-lookup-copy text-muted small mb-4">Enter your report reference number and contact number to check its progress[cite: 37].</p>
+                <p class="report-lookup-copy text-muted small mb-4">Enter your report reference number to check its progress.</p>
                 <form id="report-lookup-form" action="track.html" method="GET">
-                  <div class="mb-3">
-                    <label class="form-label small fw-semibold" for="report-number">Report Reference Number</label>
-                    <input class="form-control form-control-lg fs-6" id="report-number" name="report-number" type="text" placeholder="e.g. FW-2026-001" autocomplete="off" required>
-                  </div>
                   <div class="mb-4">
-                    <label class="form-label small fw-semibold" for="contact-number">Contact Number</label>
-                    <input class="form-control form-control-lg fs-6" id="contact-number" name="contact-number" type="tel" placeholder="e.g. 0917XXXXXXX" autocomplete="off" required>
+                    <label class="form-label small fw-semibold" for="report-number">Report Reference Number</label>
+                    <input class="form-control form-control-lg fs-6" id="report-number" name="ref" type="text" placeholder="e.g. SR-20261025-ABCDE" autocomplete="off" required>
                   </div>
                   <button class="btn btn-primary btn-lg w-100 fs-6 py-3" type="submit">Check Status <span aria-hidden="true">→</span></button>
                   <p class="report-lookup-feedback small mt-3 mb-0" id="report-lookup-feedback" role="status" aria-live="polite" hidden></p>
@@ -116,7 +111,7 @@
           <div class="scam-types-heading mb-4 mb-lg-5">
             <p class="scam-types-kicker text-uppercase fw-bold text-primary mb-2">Community Action</p>
             <h2 class="scam-types-title display-6 fw-bold mb-3" id="features-title">How Your Report Makes a Difference</h2>
-            <p class="scam-types-intro lead mb-0 text-muted">Timely reporting allows transport agencies like the MMDA to act quickly and reroute commuters safely[cite: 6, 37].</p>
+            <p class="scam-types-intro lead mb-0 text-muted">Timely reporting allows transport agencies like the MMDA to act quickly and reroute commuters safely.</p>
           </div>
 
           <div class="row g-4">
@@ -124,21 +119,21 @@
               <article class="scam-card h-100 p-4 p-lg-5 border rounded-3 bg-white shadow-sm">
                 <span class="scam-icon text-primary fs-1 mb-3 d-block" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
                 <h3 class="scam-card-title fs-4 fw-bold mb-3">Precise Location Data</h3>
-                <p class="scam-card-description mb-0 text-muted">Share exact street names and landmarks in Metro Manila so fellow commuters can plan alternative routes[cite: 37].</p>
+                <p class="scam-card-description mb-0 text-muted">Share exact street names and landmarks in Metro Manila so fellow commuters can plan alternative routes.</p>
               </article>
             </div>
             <div class="col-md-6 col-lg-4">
               <article class="scam-card h-100 p-4 p-lg-5 border rounded-3 bg-white shadow-sm">
                 <span class="scam-icon text-primary fs-1 mb-3 d-block" aria-hidden="true"><i class="bi bi-camera-fill"></i></span>
                 <h3 class="scam-card-title fs-4 fw-bold mb-3">Photo & Video Evidence</h3>
-                <p class="scam-card-description mb-0 text-muted">Upload unedited visual evidence to show current water levels, vehicle passability, and severity[cite: 37].</p>
+                <p class="scam-card-description mb-0 text-muted">Upload unedited visual evidence to show current water levels, vehicle passability, and severity.</p>
               </article>
             </div>
             <div class="col-md-6 col-lg-4">
               <article class="scam-card h-100 p-4 p-lg-5 border rounded-3 bg-white shadow-sm">
                 <span class="scam-icon text-primary fs-1 mb-3 d-block" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
                 <h3 class="scam-card-title fs-4 fw-bold mb-3">Status Timeline</h3>
-                <p class="scam-card-description mb-0 text-muted">Track your report from Submitted to Under Review, In Progress, and Resolved[cite: 38].</p>
+                <p class="scam-card-description mb-0 text-muted">Track your report from Submitted to Under Review, In Progress, and Resolved.</p>
               </article>
             </div>
           </div>
@@ -151,7 +146,7 @@
           <div class="how-heading mb-5">
             <p class="how-kicker text-uppercase fw-bold text-primary mb-2">From submission to action</p>
             <h2 class="how-title display-6 fw-bold mb-3" id="how-it-works-title">How FloodWatch MM Works</h2>
-            <p class="how-intro lead mb-0 text-muted">Follow these simple steps to report road issues and check resolution progress[cite: 37].</p>
+            <p class="how-intro lead mb-0 text-muted">Follow these simple steps to report road issues and check resolution progress.</p>
           </div>
 
           <div class="how-steps row g-4 position-relative">
@@ -159,21 +154,21 @@
               <article class="how-step p-4 p-lg-5 border rounded-3 h-100 bg-white shadow-sm">
                 <span class="step-number display-5 fw-bold text-primary d-block mb-3">01</span>
                 <h3 class="step-title fs-3 fw-bold mb-3">Submit Report</h3>
-                <p class="step-description mb-0 text-muted fs-6">Enter the flooded location, flood level/duration, date and time, reporter contact details, and evidence photos[cite: 37].</p>
+                <p class="step-description mb-0 text-muted fs-6">Enter the flooded location, flood level/duration, date and time, reporter contact details, and evidence photos.</p>
               </article>
             </div>
             <div class="col-md-4">
               <article class="how-step p-4 p-lg-5 border rounded-3 h-100 bg-white shadow-sm">
                 <span class="step-number display-5 fw-bold text-primary d-block mb-3">02</span>
                 <h3 class="step-title fs-3 fw-bold mb-3">MMDA Review</h3>
-                <p class="step-description mb-0 text-muted fs-6">Personnel evaluate report details and evidence to formulate an action plan and issue traffic rerouting advisories[cite: 6, 38].</p>
+                <p class="step-description mb-0 text-muted fs-6">Personnel evaluate report details and evidence to formulate an action plan and issue traffic rerouting advisories.</p>
               </article>
             </div>
             <div class="col-md-4">
               <article class="how-step p-4 p-lg-5 border rounded-3 h-100 bg-white shadow-sm">
                 <span class="step-number display-5 fw-bold text-primary d-block mb-3">03</span>
                 <h3 class="step-title fs-3 fw-bold mb-3">Track Status</h3>
-                <p class="step-description mb-0 text-muted fs-6">Check your reference code to view progress updates and see when the road section is cleared or resolved[cite: 37, 38].</p>
+                <p class="step-description mb-0 text-muted fs-6">Check your reference code to view progress updates and see when the road section is cleared or resolved.</p>
               </article>
             </div>
           </div>
@@ -187,8 +182,8 @@
             <div class="col-lg-8 col-xl-7">
               <p class="volunteer-eyebrow text-uppercase fw-bold text-warning mb-3">Safety & Instructions</p>
               <h2 class="volunteer-title display-6 fw-bold mb-3" id="guidelines-banner-title">Need help with reporting or safety tips?</h2>
-              <p class="volunteer-description lead mb-4">Learn what information to provide, when to upload photo evidence, and how to stay safe while commuting in bad weather conditions[cite: 38].</p>
-              <a class="btn btn-warning btn-lg px-4 py-3 d-inline-flex align-items-center gap-2 fw-semibold fs-6" href="guidelines.html">Read Guidelines & FAQ <span aria-hidden="true">↗</span></a>
+              <p class="volunteer-description lead mb-4">Learn what information to provide, when to upload photo evidence, and how to stay safe while commuting in bad weather conditions.</p>
+              <a class="btn btn-warning btn-lg px-4 py-3 d-inline-flex align-items-center gap-2 fw-semibold fs-6" href="faq.html">Read Guidelines & FAQ <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -198,8 +193,8 @@
     <!-- Footer -->
     <footer class="site-footer py-4 py-lg-5 bg-light border-top">
       <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-        <p class="footer-copyright mb-0 text-muted fs-6">&copy; 2026 FloodWatch MM — Group QUEENS[cite: 3, 37]</p>
-        <p class="footer-notice mb-0 text-muted small">This is intended for Web Development (WEBDEVT) demo purposes only[cite: 3].</p>
+        <p class="footer-copyright mb-0 text-muted fs-6">&copy; 2026 FloodWatch MM — Group QUEENS</p>
+        <p class="footer-notice mb-0 text-muted small">This is intended for Web Development (WEBDEVT) demo purposes only.</p>
       </div>
     </footer>
   </body>

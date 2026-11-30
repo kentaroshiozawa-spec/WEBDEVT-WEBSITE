@@ -374,9 +374,27 @@
   }
 
   function generateReferenceNumber() {
-    var year = new Date().getFullYear();
-    var suffix = String(Date.now()).slice(-6);
-    return 'CR-' + year + '-' + suffix;
+    var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var suffix = '';
+    for (var i = 0; i < 5; i++) suffix += letters.charAt(Math.floor(Math.random() * letters.length));
+    return 'SR-' + todayString().replace(/-/g, '') + '-' + suffix;
+  }
+
+  function trackLink(report) {
+    var payload = {
+      referenceNumber: report.referenceNumber,
+      category: report.category,
+      description: report.description,
+      sender: report.sender,
+      dateReceived: report.dateReceived,
+      location: report.affectedRoad + (report.location ? ' (' + report.location + ')' : ''),
+      submittedAt: report.submittedAt,
+      evidence: report.evidence ? report.evidence.name : '',
+      status: report.status,
+      duplicateOf: report.duplicateOf || ''
+    };
+    var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return 'track.html?ref=' + encodeURIComponent(report.referenceNumber) + '&d=' + encodeURIComponent(encoded);
   }
 
   function verifyContactNumber(data) {
@@ -461,7 +479,7 @@
 
     var actions = el('div', 'd-flex flex-column flex-sm-row gap-2');
     var track = el('a', 'btn btn-primary', 'Track this report');
-    track.href = 'track.html?ref=' + encodeURIComponent(report.referenceNumber);
+    track.href = trackLink(report);
     var another = el('button', 'btn btn-outline-secondary', 'Submit another report');
     another.type = 'button';
     another.addEventListener('click', function () {
