@@ -9,6 +9,7 @@
   var REQUIRE_EVIDENCE = true;
   var DESCRIPTION_MIN = 10;
   var DESCRIPTION_MAX = 1000;
+  var STORAGE_KEY = 'floodwatch_mm_reports';
 
   var MM_BOUNDS = { latMin: 14.35, latMax: 14.80, lngMin: 120.90, lngMax: 121.15 };
 
@@ -113,14 +114,14 @@
   function validateSender() {
     var f = $('sender');
     var v = f.value.trim();
-    if (!v) return setError(f, "Enter the sender's name or number.");
-    if (v.length > 50) return setError(f, 'Sender is too long. Use 50 characters or fewer.');
+    if (!v) return setError(f, 'Enter the observed lane or source note.');
+    if (v.length > 50) return setError(f, 'Note is too long. Use 50 characters or fewer.');
     return clearError(f);
   }
 
   function validateDate() {
     var f = $('date-received');
-    if (!f.value) return setError(f, 'Choose the date you received or saw this.');
+    if (!f.value) return setError(f, 'Choose the date you observed this.');
     if (f.value > todayString()) return setError(f, 'Choose today or an earlier date.');
     if (f.value < '2000-01-01') return setError(f, 'Choose a valid date.');
     return clearError(f);
@@ -176,7 +177,7 @@
     var coords = extractCoordinates(v);
     if (coords) {
       if (!inMetroManila(coords)) {
-        return setError(mapField, 'That pin is outside Metro Manila. Floodwatch MM only accepts reports inside the MMDA area.');
+        return setError(mapField, 'That pin is outside Metro Manila. FloodWatch MM only accepts reports inside the MMDA area.');
       }
       return clearError(mapField);
     }
@@ -345,7 +346,23 @@
     }, 0);
   });
 
-  var submittedReports = [];
+  function loadSavedReports() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveReports(list) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  var submittedReports = loadSavedReports();
 
   function normalizeText(text) {
     return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -366,35 +383,18 @@
     var keys = locationKeys(data);
     for (var i = 0; i < submittedReports.length; i++) {
       var existing = submittedReports[i];
+      var existingKeys = existing.keys || [];
       for (var j = 0; j < keys.length; j++) {
-        if (existing.keys.indexOf(keys[j]) !== -1) return existing;
+        if (existingKeys.indexOf(keys[j]) !== -1) return existing;
       }
     }
     return null;
   }
 
   function generateReferenceNumber() {
-    var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var suffix = '';
-    for (var i = 0; i < 5; i++) suffix += letters.charAt(Math.floor(Math.random() * letters.length));
-    return 'SR-' + todayString().replace(/-/g, '') + '-' + suffix;
-  }
-
-  function trackLink(report) {
-    var payload = {
-      referenceNumber: report.referenceNumber,
-      category: report.category,
-      description: report.description,
-      sender: report.sender,
-      dateReceived: report.dateReceived,
-      location: report.affectedRoad + (report.location ? ' (' + report.location + ')' : ''),
-      submittedAt: report.submittedAt,
-      evidence: report.evidence ? report.evidence.name : '',
-      status: report.status,
-      duplicateOf: report.duplicateOf || ''
-    };
-    var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    return 'track.html?ref=' + encodeURIComponent(report.referenceNumber) + '&d=' + encodeURIComponent(encoded);
+    var year = new Date().getFullYear();
+    var suffix = String(Date.now()).slice(-6);
+    return 'FW-' + year + '-' + suffix;
   }
 
   function verifyContactNumber(data) {
@@ -479,7 +479,7 @@
 
     var actions = el('div', 'd-flex flex-column flex-sm-row gap-2');
     var track = el('a', 'btn btn-primary', 'Track this report');
-    track.href = trackLink(report);
+    track.href = 'track.html?ref=' + encodeURIComponent(report.referenceNumber);
     var another = el('button', 'btn btn-outline-secondary', 'Submit another report');
     another.type = 'button';
     another.addEventListener('click', function () {
@@ -511,6 +511,7 @@
     });
 
     submittedReports.push(report);
+    saveReports(submittedReports);
     form.reset();
     showConfirmation(report);
   }

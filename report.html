@@ -1,30 +1,28 @@
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f7f2">
-    <meta name="description" content="Report a suspicious link, message, or online incident to the Suri community.">
-    <title>Submit a Report | Suri</title>
+    <meta name="theme-color" content="#0f766e">
+    <meta name="description" content="Report a road flooding incident in Metro Manila to FloodWatch MM.">
+    <title>Submit a Report | FloodWatch MM</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles/index.css">
-    <link rel="stylesheet" href="styles/menu.css">
-    <link rel="stylesheet" href="styles/report.css">
-    <link rel="stylesheet" href="styles/footer.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/menu.js" defer></script>
     <script src="js/report.js" defer></script>
+    <script src="js/parallax.js" defer></script>
   </head>
   <body>
     <header class="navbar navbar-expand-md sticky-top bg-light px-3 px-lg-5">
       <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="index.html#home" aria-label="Suri home">
+        <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="index.html#home" aria-label="FloodWatch MM home">
           <span class="brand-mark text-primary" aria-hidden="true"><i class="bi bi-water fs-3"></i></span>
-          <span class="brand-name fs-4 fw-bold">Floodwatch MM<span class="brand-period">.</span></span>
+          <span class="brand-name fs-4 fw-bold">FloodWatch<span class="brand-period text-primary">MM</span></span>
         </a>
 
         <button class="navbar-toggler" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-navigation">
@@ -34,9 +32,10 @@
         <nav class="collapse navbar-collapse justify-content-md-end" id="site-navigation" aria-label="Main navigation">
           <div class="navbar-nav align-items-md-center gap-md-5">
             <a class="nav-link" href="index.html#home">Home</a>
-            <a class="nav-link" href="faq.html">Guidlines & FAQ</a>
-			<a class="nav-link" href="track.html">Track Report</a>
-            <a class="btn btn-outline-dark ms-md-2 active" href="report.html" aria-current="page">Report</a>
+            <a class="nav-link" href="index.html#how-it-works">How It Works</a>
+            <a class="nav-link" href="faq.html">Guidelines & FAQ</a>
+            <a class="nav-link" href="track.html">Track Report</a>
+            <a class="btn btn-primary ms-md-2 active" href="report.html" aria-current="page">Report Flooding <span aria-hidden="true">↗</span></a>
           </div>
         </nav>
       </div>
@@ -45,9 +44,9 @@
     <main>
       <section class="report-hero d-flex align-items-center" aria-labelledby="report-title">
         <div class="container">
-          <p class="report-eyebrow text-uppercase fw-bold mb-2">Community report</p>
-          <h1 class="report-hero-title mb-2" id="report-title">Report something suspicious</h1>
-          <p class="report-hero-copy mb-0">Share the details so the community can review what happened.</p>
+          <p class="hero-eyebrow fw-bold mb-1">Flood report</p>
+          <h1 class="report-hero-title mb-2" id="report-title">Report a flooded road</h1>
+          <p class="report-hero-copy mb-0">Share the details so commuters and reviewers can understand the road condition safely.</p>
         </div>
       </section>
 
@@ -82,31 +81,51 @@
               </div>
 
               <div class="col-12">
-                <label class="form-label" for="affected-road">Affected road/location <span aria-hidden="true">*</label>
-                <textarea class="form-control" id="affected-road" name="suspicious-text" rows="3" placeholder="Paste the address of the flood. "></textarea>
-                <div class="form-text">Optional Include a photo/video if it is safe to do so.</div>
+                <label class="form-label" for="affected-road">Affected road/location <span aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="affected-road" name="affected-road" rows="3" placeholder="Enter the road name, city, and nearby landmark."></textarea>
+                <div class="form-text">Include direction of travel if visible from a safe spot.</div>
+                <div class="invalid-feedback">Enter the road or address of the flooded area.</div>
               </div>
 
               <div class="col-12">
-                <label class="form-label" for="report-screenshot">Photo/video attachment</label>
-                <input class="form-control" id="report-screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
-                <div class="form-text">Optional. PNG, JPG, MOV, or MP4 images/videos up to 10 MB.</div>
-                <div class="invalid-feedback">Choose a supported image no larger than 10 MB.</div>
+                <label class="form-label" for="report-screenshot">Photo/video attachment <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="report-screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime" required>
+                <div class="form-text">PNG, JPG, WEBP, MOV, or MP4 photos/videos up to 10 MB. Only take evidence when safe.</div>
+                <div class="invalid-feedback">Upload a photo or video of the flooding as evidence.</div>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label" for="sender">From (sender) <span aria-hidden="true">*</span></label>
-                <input class="form-control" id="sender" name="sender" type="text" placeholder="Phone number or name, e.g. GLOBE, SMART, NCAP" required>
-                <div class="invalid-feedback">Enter the sender's name or number.</div>
+                <label class="form-label" for="full-name">Your name <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="full-name" name="full-name" type="text" placeholder="e.g. Maria Santos" required>
+                <div class="invalid-feedback">Enter your name.</div>
               </div>
+
               <div class="col-md-6">
-                <label class="form-label" for="date-received">Date received <span aria-hidden="true">*</span></label>
+                <label class="form-label" for="contact-number">Contact number <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="contact-number" name="contact-number" type="tel" placeholder="e.g. 0917 123 4567" required>
+                <div class="invalid-feedback">Enter a valid Philippine mobile number.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="sender">Observed source / lane note <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="sender" name="sender" type="text" placeholder="e.g. Southbound lane, near overpass" required>
+                <div class="invalid-feedback">Enter the observed lane or source note.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="date-received">Date observed <span aria-hidden="true">*</span></label>
                 <input class="form-control" id="date-received" name="date-received" type="date" required>
                 <div class="form-text">Future dates are not allowed.</div>
                 <div class="invalid-feedback">Choose today or an earlier date.</div>
               </div>
 
-              <div class="col-12">
+              <div class="col-md-6">
+                <label class="form-label" for="time-observed">Time observed <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="time-observed" name="time-observed" type="time" required>
+                <div class="invalid-feedback">Enter the time you observed the flooding.</div>
+              </div>
+
+              <div class="col-md-6">
                 <label class="form-label" for="email-address">Email address <span aria-hidden="true">*</span></label>
                 <input class="form-control" id="email-address" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
                 <div class="invalid-feedback">Enter a valid email address.</div>
@@ -136,7 +155,7 @@
                     <div class="invalid-feedback">Enter a Google Maps link or valid coordinates.</div>
                   </div>
 
-                  <div class="form-text mt-2">A location may help identify an area where an SMS blaster could be operating. Share only an approximate location if you prefer.</div>
+                  <div class="form-text mt-2">Share an approximate area, city, or nearby landmark within Metro Manila.</div>
                 </fieldset>
               </div>
 
@@ -145,7 +164,7 @@
                   <legend class="form-label">Before you submit</legend>
                   <div class="form-check">
                     <input class="form-check-input" id="privacy-consent" name="privacy-consent" type="checkbox" required>
-                    <label class="form-check-label" for="privacy-consent">I agree to provide this information for review. I understand this demo saves report details in this browser only, does not send them to an agency, and does not retain uploaded image files. <span aria-hidden="true">*</span></label>
+                    <label class="form-check-label" for="privacy-consent">I agree to provide this information for review. I understand this demo saves report details in this browser only, does not send them to an agency, and does not retain uploaded media files. <span aria-hidden="true">*</span></label>
                     <div class="invalid-feedback">Consent is required to continue.</div>
                   </div>
                 </fieldset>
@@ -163,7 +182,7 @@
 
     <footer class="site-footer py-4">
       <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-        <p class="footer-copyright mb-0">&copy; 2026 Floodwatch MM</p>
+        <p class="footer-copyright mb-0">&copy; 2026 FloodWatch MM</p>
         <p class="footer-notice mb-0">This is intended for Web Development (WEBDEVT) demo purposes only.</p>
       </div>
     </footer>

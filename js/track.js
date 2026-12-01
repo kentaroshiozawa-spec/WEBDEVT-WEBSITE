@@ -1,357 +1,261 @@
 (function () {
   'use strict';
- 
-  var REFERENCE_PATTERN = /^SR-\d{8}-[A-Z0-9]{4,6}$/;
-  var SAMPLES_URL = 'data/reports.json';
- 
-  var FLOWS = {
-    normal: ['Submitted', 'Under Review', 'In Progress', 'Resolved'],
-    Rejected: ['Submitted', 'Under Review', 'Rejected'],
-    Duplicate: ['Submitted', 'Duplicate']
-  };
- 
-  var STEP_TEXT = {
-    'Submitted': 'The report was received and is waiting for an analyst.',
-    'Under Review': 'An MMDA analyst is reviewing the report and the evidence.',
-    'In Progress': 'A plan of action is being carried out, including traffic guidance for the area.',
-    'Resolved': 'The flooding was addressed and the report is closed.',
-    'Rejected': 'The report was found inaccurate and moved to the archive.',
-    'Duplicate': 'This report matches an earlier report of the same location and was bundled with it.'
-  };
- 
-  var SIMULATED_MINUTES = { 'Under Review': 1, 'In Progress': 3, 'Resolved': 6 };
- 
+
+  var STORAGE_KEY = 'floodwatch_mm_reports';
+
   var SAMPLE_REPORTS = [
     {
-      referenceNumber: 'SR-20261025-1001',
-      category: 'Flash Flood',
-      description: 'Water is about knee-deep along the service road and cars are stalling. Both lanes are affected.',
-      sender: 'Sample Reporter',
-      dateReceived: '2026-10-25',
-      location: 'Commonwealth Avenue near Tandang Sora, Quezon City',
-      submittedAt: '2026-10-25T08:10:00+08:00',
-      status: 'Submitted',
-      evidence: 'commonwealth-flood.jpg'
-    },
-    {
-      referenceNumber: 'SR-20261025-1002',
+      referenceNumber: 'FW-2026-001',
       category: 'Surface Water Flood',
-      description: 'Drainage is blocked and water is pooling across the intersection, forcing vehicles into the opposite lane.',
-      sender: 'Sample Reporter',
-      dateReceived: '2026-10-25',
-      location: 'Taft Avenue corner Quirino Avenue, Manila',
-      submittedAt: '2026-10-25T09:30:00+08:00',
-      status: 'Under Review',
-      evidence: 'taft-intersection.mp4'
+      status: 'In Progress',
+      description: 'Knee-deep flooding across two right lanes near the underpass after heavy afternoon rain. Light vehicles are rerouting to the innermost lane.',
+      affectedRoad: 'EDSA Southbound near Shaw Blvd Underpass, Mandaluyong',
+      location: 'Shaw Blvd, Mandaluyong City',
+      sender: 'Southbound outer lanes, near Shaw Blvd underpass',
+      dateReceived: '2026-11-18',
+      timeObserved: '16:20',
+      contactNumber: '09171234567',
+      submittedAt: '2026-11-18T08:25:00.000Z',
+      evidence: { name: 'edsa-shaw-flood.jpg', type: 'image/jpeg', size: 1843200 },
+      timeline: [
+        'Report submitted by commuter (Nov 18, 2026 at 4:25 PM).',
+        'Verified by MMDA traffic monitoring desk (Nov 18, 2026 at 4:34 PM).',
+        'In Progress: Flood control team dispatched and traffic advisory posted.'
+      ],
+      updateTitle: 'Passable to high-clearance vehicles only',
+      updateCopy: 'MMDA field personnel are on site managing lane merges and clearing clogged storm drains.'
     },
     {
-      referenceNumber: 'SR-20261025-1003',
-      category: 'River Flood',
-      description: 'The river overflowed onto the access road and the water level is still rising near the bridge.',
-      sender: 'Sample Reporter',
-      dateReceived: '2026-10-25',
-      location: 'Marikina Riverbanks, Marikina City',
-      submittedAt: '2026-10-25T06:45:00+08:00',
+      referenceNumber: 'FW-2026-002',
+      category: 'Flash Flood',
+      status: 'Under Review',
+      description: 'Sudden gutter-to-gutter water buildup along Espana Boulevard near Lacson Avenue. Traffic moving slowly in both directions.',
+      affectedRoad: 'Espana Blvd corner A.H. Lacson Ave, Sampaloc, Manila',
+      location: 'Sampaloc, Manila',
+      sender: 'Eastbound and westbound lanes near Lacson intersection',
+      dateReceived: '2026-11-19',
+      timeObserved: '14:10',
+      contactNumber: '09189876543',
+      submittedAt: '2026-11-19T06:15:00.000Z',
+      evidence: { name: 'espana-lacson-rain.mp4', type: 'video/mp4', size: 4928307 },
+      timeline: [
+        'Report submitted by commuter (Nov 19, 2026 at 2:15 PM).',
+        'Under Review: Analyst checking nearby CCTV feeds and water level sensors.'
+      ]
+    },
+    {
+      referenceNumber: 'FW-2026-003',
+      category: 'Surface Water Flood',
       status: 'Resolved',
-      evidence: null,
-      verdictTitle: 'Flooding confirmed and traffic rerouted',
-      verdictCopy: 'MMDA confirmed the flooding, diverted traffic to nearby streets, and closed the report once the road was passable.'
+      description: 'Ankle-deep street flooding in front of the northbound bus stop after a brief downpour.',
+      affectedRoad: 'Commonwealth Ave Northbound near Tandang Sora, Quezon City',
+      location: 'Tandang Sora, Quezon City',
+      sender: 'Northbound service lane near Tandang Sora flyover',
+      dateReceived: '2026-11-15',
+      timeObserved: '17:05',
+      contactNumber: '09205551234',
+      submittedAt: '2026-11-15T09:10:00.000Z',
+      evidence: { name: 'commonwealth-flood.png', type: 'image/png', size: 1258291 },
+      timeline: [
+        'Report submitted by commuter (Nov 15, 2026 at 5:10 PM).',
+        'Under Review: Details logged and forwarded to district drainage crew.',
+        'In Progress: Drainage inlets cleared of debris.',
+        'Resolved: Floodwater has fully subsided and all lanes are passable.'
+      ],
+      updateTitle: 'Road cleared and passable',
+      updateCopy: 'Water receded completely after drainage clearing. Normal traffic flow has resumed.'
     }
   ];
- 
-  function $(id) { return document.getElementById(id); }
- 
-  var form = $('track-search-form');
-  if (!form) return;
- 
-  var input = $('track-report-number');
-  var notice = $('track-notice');
-  var reportEl = $('track-report');
-  var refreshTimer = null;
-  var samples = SAMPLE_REPORTS;
- 
-  function setText(id, value) {
-    var node = $(id);
-    if (node) node.textContent = value;
+
+  var form = document.getElementById('track-search-form');
+  var input = document.getElementById('track-report-number');
+  var noticeEl = document.getElementById('track-notice');
+  var reportCard = document.getElementById('track-report');
+
+  if (!form || !input || !reportCard) return;
+
+  function $(id) {
+    return document.getElementById(id);
   }
- 
-  function formatDateTime(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat('en-PH', {
-      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila'
-    }).format(d);
+
+  function normalizeRef(value) {
+    return String(value || '').trim().toUpperCase();
   }
- 
-  function formatDate(value) {
-    var d = new Date(value + 'T00:00:00+08:00');
-    if (isNaN(d.getTime())) return value;
-    return new Intl.DateTimeFormat('en-PH', { dateStyle: 'long', timeZone: 'Asia/Manila' }).format(d);
-  }
- 
-  function showNotice(message, type) {
-    notice.textContent = message;
-    notice.hidden = false;
-    notice.classList.remove('text-danger', 'text-success', 'text-secondary');
-    notice.classList.add(type === 'error' ? 'text-danger' : type === 'success' ? 'text-success' : 'text-secondary');
-  }
- 
-  function hideNotice() {
-    notice.hidden = true;
-    notice.textContent = '';
-  }
- 
-  function hideReport() {
-    reportEl.hidden = true;
-    if (refreshTimer) {
-      clearInterval(refreshTimer);
-      refreshTimer = null;
+
+  function normalizePhone(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.indexOf('63') === 0 && digits.length === 12) {
+      return '0' + digits.slice(2);
     }
+    return digits;
   }
- 
-  function decodePayload(encoded) {
+
+  function loadSavedReports() {
     try {
-      var json = decodeURIComponent(escape(atob(encoded.replace(/-/g, '+').replace(/_/g, '/'))));
-      var data = JSON.parse(json);
-      if (!data || typeof data !== 'object') return null;
-      return data;
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
-      return null;
+      return [];
     }
   }
- 
-  function cleanString(value, max) {
-    return typeof value === 'string' ? value.slice(0, max) : '';
+
+  function allReports() {
+    return loadSavedReports().concat(SAMPLE_REPORTS);
   }
- 
-  function reportFromPayload(payload, reference) {
-    if (!payload || payload.referenceNumber !== reference) return null;
-    var submittedAt = new Date(payload.submittedAt);
-    if (isNaN(submittedAt.getTime())) return null;
-    return {
-      referenceNumber: reference,
-      category: cleanString(payload.category, 60),
-      description: cleanString(payload.description, 1000),
-      sender: cleanString(payload.sender, 50),
-      dateReceived: cleanString(payload.dateReceived, 10),
-      location: cleanString(payload.location, 300),
-      submittedAt: submittedAt.toISOString(),
-      evidence: cleanString(payload.evidence, 120) || null,
-      status: payload.status === 'Duplicate' ? 'Duplicate' : 'Submitted',
-      duplicateOf: cleanString(payload.duplicateOf, 30) || null,
-      simulated: payload.status !== 'Duplicate'
-    };
-  }
- 
-  function currentStatus(report, now) {
-    if (!report.simulated) return report.status;
-    var minutes = (now - new Date(report.submittedAt).getTime()) / 60000;
-    var status = 'Submitted';
-    Object.keys(SIMULATED_MINUTES).forEach(function (name) {
-      if (minutes >= SIMULATED_MINUTES[name]) status = name;
-    });
-    return status;
-  }
- 
-  function flowFor(status) {
-    return FLOWS[status] || FLOWS.normal;
-  }
- 
-  function stepTime(report, step) {
-    var base = new Date(report.submittedAt).getTime();
-    if (step === 'Submitted') return formatDateTime(report.submittedAt);
-    if (report.simulated && SIMULATED_MINUTES[step] !== undefined) {
-      return formatDateTime(new Date(base + SIMULATED_MINUTES[step] * 60000).toISOString());
-    }
-    return '';
-  }
- 
-  function renderTimeline(report, status) {
-    var list = $('track-timeline');
-    list.textContent = '';
-    var flow = flowFor(status);
-    var currentIndex = flow.indexOf(status);
- 
-    flow.forEach(function (step, i) {
-      var state = i < currentIndex ? 'done' : i === currentIndex ? 'current' : 'upcoming';
-      var li = document.createElement('li');
-      li.className = 'track-step is-' + state;
-      if (state === 'current') li.setAttribute('aria-current', 'step');
- 
-      var title = document.createElement('p');
-      title.className = 'track-step-title mb-0 fw-semibold';
-      var mark = document.createElement('span');
-      mark.setAttribute('aria-hidden', 'true');
-      mark.textContent = state === 'done' ? '✓ ' : state === 'current' ? '● ' : '○ ';
-      title.appendChild(mark);
-      title.appendChild(document.createTextNode(step));
-      var sr = document.createElement('span');
-      sr.className = 'visually-hidden';
-      sr.textContent = state === 'done' ? ' (completed)' : state === 'current' ? ' (current step)' : ' (not reached yet)';
-      title.appendChild(sr);
-      li.appendChild(title);
- 
-      var desc = document.createElement('p');
-      desc.className = 'track-step-copy small text-secondary mb-0';
-      desc.textContent = STEP_TEXT[step];
-      li.appendChild(desc);
- 
-      if (state !== 'upcoming') {
-        var time = stepTime(report, step);
-        if (time) {
-          var t = document.createElement('p');
-          t.className = 'track-step-time small text-secondary mb-0';
-          t.textContent = time;
-          li.appendChild(t);
-        }
-      }
-      list.appendChild(li);
+
+  function formatDateTime(isoString) {
+    if (!isoString) return 'Just now';
+    var d = new Date(isoString);
+    if (isNaN(d.getTime())) return isoString;
+    return d.toLocaleString('en-PH', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
     });
   }
- 
-  function renderVerdict(report, status) {
-    var box = $('track-verdict');
-    var title = '';
-    var copy = '';
- 
-    if (status === 'Resolved') {
-      title = report.verdictTitle || 'Flooding addressed';
-      copy = report.verdictCopy || 'MMDA carried out its plan of action for this location and closed the report.';
-    } else if (status === 'Rejected') {
-      title = report.verdictTitle || 'Report rejected';
-      copy = report.verdictCopy || 'The report was considered inaccurate. The sender is informed of the reason and the report is moved to the archive.';
-    } else if (status === 'Duplicate') {
-      title = 'Bundled with an earlier report';
-      copy = report.duplicateOf
-        ? 'This location was already reported under ' + report.duplicateOf + '. The two reports are reviewed together.'
-        : 'This location was already reported. The reports are reviewed together.';
-    }
- 
-    box.hidden = !title;
-    setText('track-verdict-title', title);
-    setText('track-verdict-copy', copy);
+
+  function formatFileSize(bytes) {
+    if (!bytes || typeof bytes !== 'number') return '';
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
- 
+
+  function showNotice(message, isError) {
+    if (!noticeEl) return;
+    noticeEl.textContent = message;
+    noticeEl.hidden = false;
+    noticeEl.classList.toggle('text-danger', Boolean(isError));
+  }
+
+  function hideNotice() {
+    if (noticeEl) noticeEl.hidden = true;
+  }
+
+  function buildTimeline(report) {
+    if (Array.isArray(report.timeline) && report.timeline.length) {
+      return report.timeline;
+    }
+    var steps = [
+      'Report submitted (' + formatDateTime(report.submittedAt) + ').'
+    ];
+    if (report.status === 'Duplicate' && report.duplicateOf) {
+      steps.push('Bundled with existing report ' + report.duplicateOf + ' for joint MMDA review.');
+    } else {
+      steps.push('Queued for MMDA traffic and flood monitoring review.');
+    }
+    return steps;
+  }
+
   function renderReport(report) {
-    var status = currentStatus(report, Date.now());
- 
-    setText('track-category', report.category);
-    setText('track-report-heading', report.referenceNumber);
- 
-    var badge = $('track-status');
-    badge.textContent = status;
-    badge.setAttribute('data-status', status.toLowerCase().replace(/\s+/g, '-'));
- 
-    setText('track-description', report.description);
-    setText('track-sender', report.sender);
-    setText('track-date-received', formatDate(report.dateReceived));
-    setText('track-location', report.location);
-    setText('track-submitted', formatDateTime(report.submittedAt));
- 
-    var messageRow = $('track-message-row');
-    messageRow.hidden = !report.message;
-    setText('track-message', report.message || '');
- 
-    var evidenceRow = $('track-screenshot-row');
-    evidenceRow.hidden = !report.evidence;
-    setText('track-screenshot', report.evidence || '');
- 
-    renderTimeline(report, status);
-    renderVerdict(report, status);
-    reportEl.hidden = false;
-  }
- 
-  function showReport(report) {
     hideNotice();
-    input.classList.remove('is-invalid');
-    input.removeAttribute('aria-invalid');
-    renderReport(report);
- 
-    if (refreshTimer) clearInterval(refreshTimer);
-    refreshTimer = null;
-    if (report.simulated && currentStatus(report, Date.now()) !== 'Resolved') {
-      refreshTimer = setInterval(function () {
-        renderReport(report);
-        if (currentStatus(report, Date.now()) === 'Resolved') {
-          clearInterval(refreshTimer);
-          refreshTimer = null;
-        }
-      }, 10000);
+
+    $('track-category').textContent = report.category || 'Flood Report';
+    $('track-report-heading').textContent = report.referenceNumber;
+    $('track-status').textContent = report.status || 'Submitted';
+    $('track-description').textContent = report.description || 'No description provided.';
+    $('track-sender').textContent = report.sender || 'Not specified';
+
+    var dateText = report.dateReceived || 'Not specified';
+    if (report.timeObserved) dateText += ' at ' + report.timeObserved;
+    $('track-date-received').textContent = dateText;
+
+    var locationParts = [];
+    if (report.affectedRoad) locationParts.push(report.affectedRoad);
+    if (report.location && report.location !== report.affectedRoad) {
+      locationParts.push('(' + report.location + ')');
     }
+    $('track-location').textContent = locationParts.join(' ') || 'Metro Manila';
+    $('track-submitted').textContent = formatDateTime(report.submittedAt);
+
+    var messageRow = $('track-message-row');
+    var messageEl = $('track-message');
+    if (report.duplicateOf) {
+      messageEl.textContent = 'This report matches an earlier report (' + report.duplicateOf + ') for the same area and is grouped with it for review.';
+      messageRow.hidden = false;
+    } else {
+      messageRow.hidden = true;
+    }
+
+    var screenshotRow = $('track-screenshot-row');
+    var screenshotEl = $('track-screenshot');
+    if (report.evidence && report.evidence.name) {
+      var sizeText = formatFileSize(report.evidence.size);
+      screenshotEl.textContent = report.evidence.name + (sizeText ? ' (' + sizeText + ')' : '');
+      screenshotRow.hidden = false;
+    } else {
+      screenshotRow.hidden = true;
+    }
+
+    var timelineEl = $('track-timeline');
+    timelineEl.innerHTML = '';
+    buildTimeline(report).forEach(function (entry) {
+      var li = document.createElement('li');
+      li.textContent = entry;
+      timelineEl.appendChild(li);
+    });
+
+    var verdictSection = $('track-verdict');
+    if (report.updateTitle || report.updateCopy) {
+      $('track-verdict-title').textContent = report.updateTitle || 'Status update';
+      $('track-verdict-copy').textContent = report.updateCopy || '';
+      verdictSection.hidden = false;
+    } else {
+      verdictSection.hidden = true;
+    }
+
+    reportCard.hidden = false;
   }
- 
-  function lookup(rawReference, payload) {
-    var reference = rawReference.trim().toUpperCase();
-    hideReport();
- 
-    if (!reference) {
-      return fail('Enter your report number to find it.');
-    }
-    if (!REFERENCE_PATTERN.test(reference)) {
-      return fail('That report number looks wrong. Use the format SR-20261025-ABCDE.');
-    }
- 
-    var found = null;
-    for (var i = 0; i < samples.length; i++) {
-      if (samples[i].referenceNumber === reference) {
-        found = samples[i];
+
+  function lookupReport(refValue, contactValue) {
+    var targetRef = normalizeRef(refValue);
+    if (!targetRef) return;
+
+    input.value = targetRef;
+    var reports = allReports();
+    var match = null;
+
+    for (var i = 0; i < reports.length; i++) {
+      if (normalizeRef(reports[i].referenceNumber) === targetRef) {
+        match = reports[i];
         break;
       }
     }
-    if (!found && payload) found = reportFromPayload(payload, reference);
- 
-    if (!found) {
-      return fail(
-        'No report found for ' + reference + '. Check the number and try again. ' +
-        'In this demo, a report you submitted can only be opened from the "Track this report" button on its confirmation screen.'
+
+    if (!match) {
+      reportCard.hidden = true;
+      showNotice(
+        'No report found for "' + targetRef + '". Check the reference number or try sample ID FW-2026-001.',
+        true
       );
+      return;
     }
-    showReport(found);
+
+    if (contactValue && match.contactNumber) {
+      var enteredPhone = normalizePhone(contactValue);
+      var savedPhone = normalizePhone(match.contactNumber);
+      if (enteredPhone && savedPhone && enteredPhone !== savedPhone) {
+        reportCard.hidden = true;
+        showNotice('The contact number does not match the one saved on report ' + targetRef + '.', true);
+        return;
+      }
+    }
+
+    renderReport(match);
   }
- 
-  function fail(message) {
-    input.classList.add('is-invalid');
-    input.setAttribute('aria-invalid', 'true');
-    showNotice(message, 'error');
-  }
- 
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var params = new URLSearchParams(window.location.search);
-    var typed = input.value.trim().toUpperCase();
-    var linked = (params.get('ref') || '').toUpperCase();
-    var payload = typed === linked && params.get('d') ? decodePayload(params.get('d')) : null;
-    lookup(input.value, payload);
+    lookupReport(input.value, '');
   });
- 
-  input.addEventListener('input', function () {
-    if (input.classList.contains('is-invalid')) {
-      input.classList.remove('is-invalid');
-      input.removeAttribute('aria-invalid');
-      hideNotice();
-    }
-  });
- 
-  function loadSamples() {
-    return fetch(SAMPLES_URL)
-      .then(function (response) {
-        if (!response.ok) throw new Error('missing');
-        return response.json();
-      })
-      .then(function (data) {
-        if (Array.isArray(data) && data.length) samples = data;
-      })
-      .catch(function () {
-        samples = SAMPLE_REPORTS;
-      });
+
+  var params = new URLSearchParams(window.location.search);
+  var queryRef = params.get('ref') || params.get('report-number');
+  var queryContact = params.get('contact-number') || '';
+
+  if (queryRef) {
+    lookupReport(queryRef, queryContact);
   }
- 
-  loadSamples().then(function () {
-    var params = new URLSearchParams(window.location.search);
-    var ref = params.get('ref');
-    if (!ref) return;
-    input.value = ref;
-    lookup(ref, params.get('d') ? decodePayload(params.get('d')) : null);
-  });
 })();
- 

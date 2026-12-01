@@ -1,51 +1,50 @@
 (function () {
   'use strict';
 
-  var REFERENCE_PATTERN = /^SR-\d{8}-[A-Z0-9]{4,6}$/;
+  var toggler = document.querySelector('.navbar-toggler');
+  var nav = document.getElementById('site-navigation');
 
-  var form = document.getElementById('report-lookup-form');
-  if (!form) return;
+  if (!toggler || !nav) return;
 
-  var referenceInput = document.getElementById('report-number');
-  var feedback = document.getElementById('report-lookup-feedback');
-
-  function showError(field, message) {
-    field.classList.add('is-invalid');
-    field.setAttribute('aria-invalid', 'true');
-    feedback.textContent = message;
-    feedback.hidden = false;
-    feedback.classList.remove('text-success');
-    feedback.classList.add('text-danger');
-    field.focus();
+  function isDesktop() {
+    return window.innerWidth >= 768;
   }
 
-  function clearErrors() {
-    referenceInput.classList.remove('is-invalid');
-    referenceInput.removeAttribute('aria-invalid');
-    feedback.hidden = true;
-    feedback.textContent = '';
+  function setMenuState(open) {
+    nav.classList.toggle('show', open);
+    nav.classList.toggle('collapse', !open || isDesktop());
+    toggler.setAttribute('aria-expanded', String(open));
   }
 
-  referenceInput.addEventListener('input', clearErrors);
+  setMenuState(false);
 
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    clearErrors();
-
-    var reference = referenceInput.value.trim().toUpperCase();
-
-    if (!reference) {
-      showError(referenceInput, 'Enter your report reference number.');
-      return;
-    }
-    if (!REFERENCE_PATTERN.test(reference)) {
-      showError(referenceInput, 'That reference number looks wrong. Use the format SR-20261025-ABCDE.');
-      return;
-    }
-    feedback.textContent = 'Opening your report...';
-    feedback.hidden = false;
-    feedback.classList.remove('text-danger');
-    feedback.classList.add('text-success');
-    window.location.assign('track.html?ref=' + encodeURIComponent(reference));
+  toggler.addEventListener('click', function () {
+    var expanded = toggler.getAttribute('aria-expanded') === 'true';
+    setMenuState(!expanded);
   });
+
+  nav.addEventListener('click', function (event) {
+    var link = event.target.closest('a.nav-link, a.btn');
+    if (link && !isDesktop()) {
+      setMenuState(false);
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && toggler.getAttribute('aria-expanded') === 'true') {
+      setMenuState(false);
+      toggler.focus();
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (isDesktop()) {
+      nav.classList.remove('show');
+      nav.classList.add('collapse');
+      toggler.setAttribute('aria-expanded', 'false');
+    } else if (toggler.getAttribute('aria-expanded') === 'true') {
+      nav.classList.remove('collapse');
+      nav.classList.add('show');
+    }
+  }, { passive: true });
 })();
